@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model reviews {
+  id        Int @id @default(autoincrement())
+  app_id       Int
+  app_name     String
+  review_text  String
+  review_score Int
+  review_votes Int
+
+  @@index([id], map: "ix_reviews_index")
+}
