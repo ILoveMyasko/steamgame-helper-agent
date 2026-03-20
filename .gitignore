@@ -4,7 +4,6 @@ node_modules
 
 /generated/prisma
 
-/generated/prisma
-
-.db
+.idea
+dev.db
 dataset
