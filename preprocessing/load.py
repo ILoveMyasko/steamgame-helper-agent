@@ -22,6 +22,6 @@ if __name__ == "__main__":
     df["review_text"] = df["review_text"].replace("", np.nan)
     df = df.dropna()
 
-    connection = sqlite3.connect('../dev.db')
+    connection = sqlite3.connect('../src/db/dev.db')
 
     df.to_sql('reviews',connection, if_exists='append', index = False)

@@ -9,7 +9,7 @@ datasource db {
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model reviews {
-  id        Int @id @default(autoincrement())
+  id           Int    @id @default(autoincrement())
   app_id       Int
   app_name     String
   review_text  String
