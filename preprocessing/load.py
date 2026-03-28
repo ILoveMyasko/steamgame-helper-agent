@@ -1,8 +1,12 @@
 import pandas as pd
 import sqlite3
 import numpy as np
+from sqlalchemy import create_engine
+import os
+from dotenv import load_dotenv
 
-df = pd.read_csv("./dataset/dataset.csv").sample(frac=0.3)
+load_dotenv()
+df = pd.read_csv("./preprocessing/dataset/dataset.csv").sample(frac=0.3)
 
 
 def is_not_trash(text):
@@ -22,6 +26,6 @@ if __name__ == "__main__":
     df["review_text"] = df["review_text"].replace("", np.nan)
     df = df.dropna()
 
-    connection = sqlite3.connect('../src/db/dev.db')
 
-    df.to_sql('reviews',connection, if_exists='append', index = False)
+    engine = create_engine(os.getenv("DATABASE_URL"))
+    df.to_sql('reviews',con = engine, if_exists='append', index = False, method = 'multi')

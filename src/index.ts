@@ -1,28 +1,45 @@
-import {HumanMessage} from "@langchain/core/messages";
-import {createAgentApp} from "./agent/agent";
+import * as readline from "node:readline/promises";
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import fetchReviewsTool from "./tools/db.tool";
+import {MemorySaver} from "@langchain/langgraph";
+import {createAgent} from "langchain";
+import {model} from "./client";
+import {querySteamApiTool} from "./tools/query.steamapi.tool";
 
 
-async function main()
-{
-    const app = await createAgentApp();
+async function main() {
+    const tools = [fetchReviewsTool, querySteamApiTool ]
+    const checkpointer = new MemorySaver();
+    const agent = createAgent({
+            model: model,
+            tools: tools,
+            checkpointer: checkpointer,
+        }
+    )
     const config = {
-        configurable: {thread_id : "user"}
+        configurable: {thread_id: "user"}
     }
-   const input = {
-        messages: [new HumanMessage("Привет! Найди отзывы по игре Dota 2 и скажи, что о ней думают люди?")]
-    };
+    const rl = readline.createInterface(
+        {
+            input: process.stdin,
+            output: process.stdout
+        }
+    );
 
-  const stream = await app.stream(input, config);
-  console.log("--- Начинаю работу ---");
+    while (true)
+    {
+        const userInput = await rl.question("\nВы:");
+        if (userInput == "exit") break;
+        const inputState = {
+            messages: [new HumanMessage(userInput)]
+        }
+        const result = await agent.invoke(inputState, config);
+        const lastMessage = result.messages.at(-1);
 
-  for await (const chunk of stream) {
-    if (chunk.agent && chunk.agent.messages[0] && chunk.agent.messages.length > 0) {
-      console.log("Агент думает/отвечает:", chunk.agent.messages[0].content);
+
+        console.log("\nGemini:", lastMessage?.content ?? "Ошибка ответа");
+        console.log()
     }
-    else if (chunk.tools && chunk.tools.messages[0] && chunk.tools.messages.length > 0) {
-      console.log("Вызван инструмент:", chunk.tools.messages[0].content);
-    }
-  }
 }
 
 main().catch(console.error);
